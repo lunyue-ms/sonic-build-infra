@@ -57,19 +57,19 @@ apt.sources_list(
     architectures = ["amd64"],
     components = ["main"],
     suites = [
-        "bookworm",
-        "bookworm-updates",
+        "trixie",
+        "trixie-updates",
     ],
     uris = ["https://snapshot.debian.org/archive/debian/20251001T023456Z"],
 )
 apt.sources_list(
     architectures = ["amd64"],
     components = ["main"],
-    suites = ["bookworm-security"],
+    suites = ["trixie-security"],
     uris = ["https://snapshot.debian.org/archive/debian-security/20251001T023456Z"],
 )
 apt.install(
-    dependency_set = "bookworm",
+    dependency_set = "trixie",
     packages = [ # do not sort
         # for the //toolchains/gcc
         "libc6-dev",
@@ -93,14 +93,14 @@ apt.install(
         "libboost-serialization-dev",
         "uuid-dev",
         "libzmq3-dev",
-        "libyang2-dev",
+        "libyang-dev",
         "swig",
         "python3-dev",
 
         # for docker-sysmgr
         "libdbus-1-3",
         "libdbus-c++-1-0v5",
-        "libprotobuf32",
+        "libprotobuf32t64",
 
         # for sonic-sysmgr
         "libdbus-c++-1-0v5", # This provides the right library for -ldbus-c++1, which is what we should actually be using.
@@ -108,9 +108,9 @@ apt.install(
         "libdbus-c++-dev",
     ],
     suites = [
-        "bookworm",
-        "bookworm-updates",
-        "bookworm-security",
+        "trixie",
+        "trixie-updates",
+        "trixie-security",
     ],
 )
 
@@ -121,15 +121,15 @@ use_repo(
     #
     # Dependents can use it by importing `sonic-build-infra` and loading it:
     #     apt = use_extension("@rules_distroless//apt:extensions.bzl", "apt")
-    #     use_repo(apt, "bookworm")
-    "bookworm",
+    #     use_repo(apt, "trixie")
+    "trixie",
 
     # Dependencies we need to use exactly as-is for this repository.
-    "bookworm-security_linux-libc-dev-amd64_6.1.153-1",
-    "bookworm_libc6-amd64_2.36-9-deb12u13",
-    "bookworm_libc6-dev-amd64_2.36-9-deb12u13",
-    "bookworm_libgcc-12-dev-amd64_12.2.0-14-deb12u1",
-    "bookworm_libgcc-s1-amd64_12.2.0-14-deb12u1",
-    "bookworm_libstdc---12-dev-amd64_12.2.0-14-deb12u1",
-    "bookworm_libstdc--6-amd64_12.2.0-14-deb12u1",
+    "trixie-security_linux-libc-dev-all_6.12.48-1",
+    "trixie_libc6-amd64_2.41-12",
+    "trixie_libc6-dev-amd64_2.41-12",
+    "trixie_libgcc-12-dev-amd64_12.4.0-5",
+    "trixie_libgcc-s1-amd64_14.2.0-19",
+    "trixie_libstdc---12-dev-amd64_12.4.0-5",
+    "trixie_libstdc--6-amd64_14.2.0-19",
 )
