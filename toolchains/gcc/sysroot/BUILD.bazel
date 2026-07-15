@@ -1,0 +1,22 @@
+load("@rules_distroless//distroless:defs.bzl", "flatten")
+load(":sysroot.bzl", "extract_sysroot")
+
+licenses(["notice"])
+
+# Merged arm64 sysroot for the hermetic cross link. The packages resolve to
+# arm64 when built under --platforms=//:linux_arm64. Add packages here if the
+# link reports another missing runtime lib.
+flatten(
+    name = "arm64_sysroot_tar",
+    tars = [
+        "@trixie//libc6",
+        "@trixie//libc6-dev",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+extract_sysroot(
+    name = "arm64_sysroot",
+    tar = ":arm64_sysroot_tar",
+    visibility = ["//visibility:public"],
+)

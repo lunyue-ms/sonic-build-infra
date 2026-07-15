@@ -105,6 +105,11 @@ apt.install(
         "libdbus-c++-1-0v5",
         "libprotobuf32t64",
 
+        # libc6 supplies the glibc runtime libs merged into the hermetic arm64
+        # cross --sysroot (see //toolchains/gcc/sysroot); libc6-dev is already
+        # listed above.
+        "libc6",
+
         # for sonic-sysmgr
         "libdbus-c++-1-0v5", # This provides the right library for -ldbus-c++1, which is what we should actually be using.
         "libdbus-c++-bin",

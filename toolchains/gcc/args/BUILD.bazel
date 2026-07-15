@@ -443,6 +443,7 @@ cc_args(
 )
 
 LINK_LIBS_ARM64 = {
+    "sysroot": "//toolchains/gcc/sysroot:arm64_sysroot",
     "libc6": "@trixie_libc6-arm64_2.41-12//:directory",
     "libc6-dev": "@trixie_libc6-dev-arm64_2.41-12//:directory",
     "libgcc-s1": "@trixie_libgcc-s1-arm64_14.2.0-19//:directory",
@@ -457,6 +458,18 @@ cc_args(
         "@rules_cc//cc/toolchains/actions:link_executable_actions",
     ],
     args = [
+        # Hermetic glibc: the sysroot's linker scripts (libc.so, ...) are
+        # rewritten to '=/...' and carry usr-merge symlinks (see
+        # //toolchains/gcc/sysroot), so --sysroot makes libc.so.6 /
+        # libc_nonshared.a / ld-linux resolve inside the bazel-provided arm64
+        # tree instead of arm64 libc6-dev installed in the build container.
+        "--sysroot={sysroot}",
+        # -L into the same sysroot so the trailing `-l:libc_nonshared.a` (and
+        # other basename lookups) find the arm64 archives hermetically.
+        "-L",
+        "{sysroot}/usr/lib/aarch64-linux-gnu",
+        "-L",
+        "{sysroot}/lib/aarch64-linux-gnu",
         "-B",
         "{libc6}/lib/aarch64-linux-gnu",
         "-Wl,-rpath=/lib/aarch64-linux-gnu",
