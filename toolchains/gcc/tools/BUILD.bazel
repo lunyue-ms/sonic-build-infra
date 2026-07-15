@@ -86,7 +86,7 @@ cc_tool(
     name = "objcopy",
     src = select({
         "//toolchains/constraint:linux_x86_64": "@gcc-linux-target-x86_64-host-x86_64//:bin/objcopy",
-        "//toolchains/constraint:linux_aarch64": "@gcc-linux-target-aarch64-host-aarch64//:bin/objcopy",
+        "//toolchains/constraint:linux_aarch64": "@gcc-linux-target-aarch64-host-aarch64//:bin/aarch64-linux-objcopy",
     }),
     tags = ["manual"],
     visibility = ["//visibility:public"],
@@ -96,7 +96,7 @@ cc_tool(
     name = "objdump",
     src = select({
         "//toolchains/constraint:linux_x86_64": "@gcc-linux-target-x86_64-host-x86_64//:bin/objdump",
-        "//toolchains/constraint:linux_aarch64": "@gcc-linux-target-aarch64-host-aarch64//:bin/objdump",
+        "//toolchains/constraint:linux_aarch64": "@gcc-linux-target-aarch64-host-aarch64//:bin/aarch64-linux-objdump",
     }),
     tags = ["manual"],
     visibility = ["//visibility:public"],
@@ -109,7 +109,7 @@ cc_tool(
     name = "readelf",
     src = select({
         "//toolchains/constraint:linux_x86_64": "@gcc-linux-target-x86_64-host-x86_64//:bin/readelf",
-        "//toolchains/constraint:linux_aarch64": "@gcc-linux-target-aarch64-host-aarch64//:bin/readelf",
+        "//toolchains/constraint:linux_aarch64": "@gcc-linux-target-aarch64-host-aarch64//:bin/aarch64-linux-readelf",
     }),
     tags = ["manual"],
     visibility = ["//visibility:public"],
@@ -119,7 +119,7 @@ cc_tool(
     name = "gcov",
     src = select({
         "//toolchains/constraint:linux_x86_64": "@gcc-linux-target-x86_64-host-x86_64//:bin/gcov",
-        "//toolchains/constraint:linux_aarch64": "@gcc-linux-target-aarch64-host-aarch64//:bin/gcov",
+        "//toolchains/constraint:linux_aarch64": "@gcc-linux-target-aarch64-host-aarch64//:bin/aarch64-linux-gcov",
     }),
     tags = ["manual"],
 )
@@ -128,7 +128,7 @@ cc_tool(
     name = "strip",
     src = select({
         "//toolchains/constraint:linux_x86_64": "@gcc-linux-target-x86_64-host-x86_64//:bin/strip",
-        "//toolchains/constraint:linux_aarch64": "@gcc-linux-target-aarch64-host-aarch64//:bin/strip",
+        "//toolchains/constraint:linux_aarch64": "@gcc-linux-target-aarch64-host-aarch64//:bin/aarch64-linux-strip",
     }),
     tags = ["manual"],
 )
@@ -169,4 +169,79 @@ alias(
     }),
     tags = ["manual"],
     visibility = ["//visibility:private"],
+)
+
+########################################################################
+# arm64 CROSS tools: exec=x86_64, target=aarch64.
+# These point unconditionally at the aarch64 cross GCC bundle (an x86-64
+# binary that targets aarch64). We cannot reuse the exec-config selects
+# above, because for a cross build exec==x86_64 and those would pick the
+# native x86 gcc. binutils in this bundle are target-prefixed.
+########################################################################
+
+_AARCH64_CROSS = "@gcc-linux-target-aarch64-host-aarch64"
+
+cc_tool(
+    name = "gcc_aarch64_cross",
+    src = "@gcc-linux-target-aarch64-host-aarch64//:bin/aarch64-linux-gcc",
+    data = [
+        "@gcc-linux-target-aarch64-host-aarch64//:binutils",
+        "@gcc-linux-target-aarch64-host-aarch64//:multicall_support_files",
+    ],
+    tags = ["manual"],
+)
+
+cc_tool(
+    name = "g++_aarch64_cross",
+    src = "@gcc-linux-target-aarch64-host-aarch64//:bin/aarch64-linux-g++",
+    data = [
+        "@gcc-linux-target-aarch64-host-aarch64//:binutils",
+        "@gcc-linux-target-aarch64-host-aarch64//:multicall_support_files",
+    ],
+    tags = ["manual"],
+)
+
+cc_tool(
+    name = "ld_aarch64_cross",
+    src = "@gcc-linux-target-aarch64-host-aarch64//:bin/aarch64-linux-g++",
+    data = [
+        "@gcc-linux-target-aarch64-host-aarch64//:binutils",
+        "@gcc-linux-target-aarch64-host-aarch64//:linker_builtins",
+        "@gcc-linux-target-aarch64-host-aarch64//:multicall_support_files",
+    ],
+    tags = ["manual"],
+)
+
+cc_tool(
+    name = "ar_aarch64_cross",
+    src = "@gcc-linux-target-aarch64-host-aarch64//:bin/aarch64-linux-gcc-ar",
+    tags = ["manual"],
+)
+
+cc_tool(
+    name = "objcopy_aarch64_cross",
+    src = "@gcc-linux-target-aarch64-host-aarch64//:bin/aarch64-linux-objcopy",
+    tags = ["manual"],
+    visibility = ["//visibility:public"],
+)
+
+cc_tool(
+    name = "strip_aarch64_cross",
+    src = "@gcc-linux-target-aarch64-host-aarch64//:bin/aarch64-linux-strip",
+    tags = ["manual"],
+)
+
+cc_tool_map(
+    name = "all_tools_aarch64_cross",
+    tags = ["manual"],
+    tools = {
+        "@rules_cc//cc/toolchains/actions:ar_actions": ":ar_aarch64_cross",
+        "@rules_cc//cc/toolchains/actions:assembly_actions": ":gcc_aarch64_cross",
+        "@rules_cc//cc/toolchains/actions:c_compile": ":gcc_aarch64_cross",
+        "@rules_cc//cc/toolchains/actions:cpp_compile_actions": ":g++_aarch64_cross",
+        "@rules_cc//cc/toolchains/actions:link_actions": ":ld_aarch64_cross",
+        "@rules_cc//cc/toolchains/actions:objcopy_embed_data": ":objcopy_aarch64_cross",
+        "@rules_cc//cc/toolchains/actions:strip": ":strip_aarch64_cross",
+    },
+    visibility = ["//visibility:public"],
 )

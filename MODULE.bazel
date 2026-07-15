@@ -38,23 +38,26 @@ fetch_gcc(
     urls = ["https://github.com/f0rmiga/gcc-builds/releases/download/18082025/gcc-toolchain-12.5.0-x86_64.tar.xz"],
 )
 
-# TODO BL: Replace the placeholder integrity and local file:// URL with the
-# published release artifact once it exists.
+# aarch64 cross toolchain: this bundle RUNS on x86_64 and TARGETS aarch64
+# (bin/aarch64-linux-gcc is an x86-64 ELF), used for cross-compiling arm64 on an
+# amd64 host. The repo name keeps the historical "-host-aarch64" suffix to avoid
+# churn in the tools/args selects; functionally it is host-x86_64.
 fetch_gcc(
     name = "gcc-linux-target-aarch64-host-aarch64",
-    integrity = "sha256-PLACEHOLDER-REPLACE-WITH-REAL-AARCH64-BUNDLE-HASH=",
+    integrity = "sha256-ew4lEzqY1EtkipJboR9ko63EcOh2aK+Aziw684nr6b4=",
     target_arch = "aarch64",
-    urls = ["file:///home/blorente/code/github.com/f0rmiga/gcc-builds/gcc-toolchain-12.5.0-aarch64-host-aarch64.tar.xz"],
+    urls = ["https://github.com/f0rmiga/gcc-builds/releases/download/18082025/gcc-toolchain-12.5.0-aarch64.tar.xz"],
 )
 
 register_toolchains(
     "//toolchains/gcc:host_x86_64_gcc_toolchain",
     "//toolchains/gcc:host_aarch64_gcc_toolchain",
+    "//toolchains/gcc:cross_x86_64_to_aarch64_gcc_toolchain",
 )
 
 apt = use_extension("@rules_distroless//apt:extensions.bzl", "apt")
 apt.sources_list(
-    architectures = ["amd64"],
+    architectures = ["amd64", "arm64"],
     components = ["main"],
     suites = [
         "trixie",
@@ -63,7 +66,7 @@ apt.sources_list(
     uris = ["https://snapshot.debian.org/archive/debian/20251001T023456Z"],
 )
 apt.sources_list(
-    architectures = ["amd64"],
+    architectures = ["amd64", "arm64"],
     components = ["main"],
     suites = ["trixie-security"],
     uris = ["https://snapshot.debian.org/archive/debian-security/20251001T023456Z"],
@@ -132,4 +135,12 @@ use_repo(
     "trixie_libgcc-s1-amd64_14.2.0-19",
     "trixie_libstdc---12-dev-amd64_12.4.0-5",
     "trixie_libstdc--6-amd64_14.2.0-19",
+
+    # arm64 variants for cross-compiling (same versions; linux-libc-dev is arch:all, shared above).
+    "trixie_libc6-arm64_2.41-12",
+    "trixie_libc6-dev-arm64_2.41-12",
+    "trixie_libgcc-12-dev-arm64_12.4.0-5",
+    "trixie_libgcc-s1-arm64_14.2.0-19",
+    "trixie_libstdc---12-dev-arm64_12.4.0-5",
+    "trixie_libstdc--6-arm64_14.2.0-19",
 )

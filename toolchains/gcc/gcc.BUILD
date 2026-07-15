@@ -31,11 +31,17 @@ directory(
 )
 
 # GCC builtin headers (stddef.h, stdarg.h, etc.)
+# Glob both arch triples; each fetched bundle only contains one of them, so the
+# non-matching pattern is a harmless no-op (x86_64 native vs aarch64 cross).
 directory(
     name = "builtin_headers",
-    srcs = glob([
-        "lib/gcc/x86_64-linux/12.5.0/include/**",
-    ]),
+    srcs = glob(
+        [
+            "lib/gcc/x86_64-linux/12.5.0/include/**",
+            "lib/gcc/aarch64-linux/12.5.0/include/**",
+        ],
+        allow_empty = True,
+    ),
 )
 
 # Various supporting files needed to run the linker.
@@ -47,6 +53,25 @@ filegroup(
         "lib/**/*.so*",
         "lib/**/*.o",
     ]),
+)
+
+# All files the CROSS gcc needs at action time: the driver's own bin, the
+# target binutils under aarch64-linux/bin (where gcc resolves `as`/`ld` via
+# ../lib/gcc/<triple>/<ver>/../../../../<triple>/bin/), plus the lib traversal
+# path. Needed as action inputs for the aarch64 CROSS toolchain so the cross
+# gcc uses its bundled assembler instead of the host's x86 `as`.
+filegroup(
+    name = "binutils",
+    srcs = glob(
+        [
+            "bin/**",
+            "aarch64-linux/**",
+            "lib/**",
+            "lib64/**",
+            "libexec/**",
+        ],
+        allow_empty = True,
+    ),
 )
 
 # Some toolchain distributions use busybox-style handling of tools, so things

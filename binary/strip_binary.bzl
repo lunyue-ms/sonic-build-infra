@@ -71,13 +71,18 @@ _strip_binary_rule = rule(
         "_objcopy": attr.label(
             default = "//toolchains/gcc/tools:objcopy",
             executable = True,
-            cfg = "exec",
+            # cfg = "target" (not "exec"): objcopy must understand the ELF of the
+            # binary being stripped. For a cross build the exec platform is the
+            # host (x86) but the ELF is the target's; the target-config select
+            # picks the target-arch objcopy, which for our cross bundle is an
+            # x86-hosted aarch64-linux-objcopy that still runs on the exec host.
+            cfg = "target",
             doc = "objcopy binary. We could get it from the toolchain, but we can't get readelf from the toolchain, so might as well use the same pattern.",
         ),
         "_readelf": attr.label(
             default = "//toolchains/gcc/tools:readelf",
             executable = True,
-            cfg = "exec",
+            cfg = "target",
             doc = "readelf binary. We can't read it from the toolchain, so we depend on it directly.",
         ),
     },

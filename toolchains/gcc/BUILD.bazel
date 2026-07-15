@@ -85,3 +85,49 @@ toolchain(
     toolchain_type = "@bazel_tools//tools/cpp:toolchain_type",
     visibility = ["//visibility:public"],
 )
+
+########################################################################
+# arm64 CROSS toolchain: runs on x86_64 (exec), produces aarch64 (target).
+# Uses the aarch64-target cross args + the aarch64 cross tool_map.
+########################################################################
+
+cc_toolchain(
+    name = "gcc_cross_aarch64",
+    args = [
+        "//toolchains/gcc/args:nostdlib",
+        "//toolchains/gcc/args:nostdinc",
+        "//toolchains/gcc/args:nostdinc++",
+        "//toolchains/gcc/args:links_arm64",
+        "//toolchains/gcc/args:c_includes_arm64",
+        "//toolchains/gcc/args:cpp_includes_arm64",
+        "//toolchains/gcc/args:add_build_ids",
+        "//toolchains/args:no_absolute_paths_for_builtins",
+        "//toolchains/args:warnings",
+    ],
+    compiler = "gcc",
+    enabled_features = [
+        ":external_include_paths",
+        "@rules_cc//cc/toolchains/args:experimental_replace_legacy_action_config_features",
+    ],
+    known_features = [
+        ":external_include_paths",
+        "@rules_cc//cc/toolchains/args:experimental_replace_legacy_action_config_features",
+    ],
+    tags = ["manual"],
+    tool_map = "//toolchains/gcc/tools:all_tools_aarch64_cross",
+)
+
+toolchain(
+    name = "cross_x86_64_to_aarch64_gcc_toolchain",
+    exec_compatible_with = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+    ],
+    target_compatible_with = [
+        "@platforms//os:linux",
+        "@platforms//cpu:aarch64",
+    ],
+    toolchain = ":gcc_cross_aarch64",
+    toolchain_type = "@bazel_tools//tools/cpp:toolchain_type",
+    visibility = ["//visibility:public"],
+)
