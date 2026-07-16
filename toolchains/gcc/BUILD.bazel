@@ -71,20 +71,12 @@ toolchain(
     visibility = ["//visibility:public"],
 )
 
-toolchain(
-    name = "host_aarch64_gcc_toolchain",
-    exec_compatible_with = [
-        "@platforms//os:linux",
-        "@platforms//cpu:aarch64",
-    ],
-    target_compatible_with = [
-        "@platforms//os:linux",
-        "@platforms//cpu:aarch64",
-    ],
-    toolchain = ":host_gcc",
-    toolchain_type = "@bazel_tools//tools/cpp:toolchain_type",
-    visibility = ["//visibility:public"],
-)
+# NOTE: there is intentionally no exec=aarch64 host toolchain. :host_gcc drives
+# the f0rmiga gcc bundle, which is x86_64-hosted (no aarch64-hosted gcc exists),
+# so it cannot run on an arm64 build host. Native arm64 builds therefore fall
+# through to bazel's auto-detected @local_config_cc (the container's system
+# gcc). Keeping such a toolchain here would make `:all` re-register it and lose
+# to local_config_cc resolution, breaking native arm64 builds.
 
 ########################################################################
 # arm64 CROSS toolchain: runs on x86_64 (exec), produces aarch64 (target).

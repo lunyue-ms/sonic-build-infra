@@ -51,7 +51,12 @@ fetch_gcc(
 
 register_toolchains(
     "//toolchains/gcc:host_x86_64_gcc_toolchain",
-    "//toolchains/gcc:host_aarch64_gcc_toolchain",
+    # arm64 native builds (real or qemu-emulated arm64 agents) intentionally
+    # fall through to bazel's auto-detected @local_config_cc, i.e. the build
+    # container's system gcc-12. There is no aarch64-hosted hermetic gcc bundle
+    # (f0rmiga ships x86-hosted cross only), so a native arm64 hermetic toolchain
+    # is not available; host_x86_64 (hermetic) + cross (below, for x86 hosts)
+    # cover the other cases.
     "//toolchains/gcc:cross_x86_64_to_aarch64_gcc_toolchain",
 )
 

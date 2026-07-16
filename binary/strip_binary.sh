@@ -10,6 +10,14 @@ debug_dir="$3"
 objcopy="$4"
 readelf="$5"
 
+# The hermetic binutils shipped by the toolchain are x86_64-hosted (the f0rmiga
+# bundle has no aarch64-hosted build). On a native arm64 build the strip action
+# runs on arm64, so those x86 binaries cannot execute; fall back to the build
+# container's system binutils, which are the correct host arch. Cross and amd64
+# builds keep using the provided hermetic tools unchanged.
+"$objcopy" --version >/dev/null 2>&1 || objcopy=objcopy
+"$readelf" --version >/dev/null 2>&1 || readelf=readelf
+
 # objcopy rewrites in place, so work on a writable copy kept inside the action's
 # output tree (the input and /tmp may be read-only under sandboxing).
 tmp="${stripped_out}.input_copy.tmp"
